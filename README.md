@@ -4,6 +4,19 @@ This project demonstrates a classic 3-tier cloud architecture in AWS, fully depl
 
 The goal is to build a secure, highly available (HA) environment with strict isolation between the public and private layers.
 
+## Terraform variables
+
+Copy the example variables file and adjust the values for your environment:
+
+```sh
+cp terraform.tfvars.example terraform.tfvars
+```
+
+In particular, set your IAM principal ARNs, EC2 key pair name, public IP
+address for bastion SSH access, and notification email. Make sure
+the AMI is available in your chosen AWS region. `terraform.tfvars` is ignored
+by Git; keep secrets and personal values out of the example file.
+
 ## Resource tagging
 
 Configure common resource tags through the required `resource_tags` map in
