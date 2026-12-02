@@ -40,6 +40,13 @@ module "gw-endpoint" {
   private_route_table_id = module.vpc.private_route_table_id
 }
 
+module "interface-endpoint" {
+  source             = "./modules/interface-endpoint"
+  vpc_id             = module.vpc.vpc_id
+  private_subnet_ids = module.vpc.private_subnet_ids
+  vpc_cidr_range     = var.vpc_cidr_range
+}
+
 module "asg" {
   source                               = "./modules/asg"
   private_subnet_ids                   = module.vpc.private_subnet_ids

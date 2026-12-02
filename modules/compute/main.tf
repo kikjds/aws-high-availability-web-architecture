@@ -127,6 +127,11 @@ resource "aws_iam_role_policy" "private_ec2_dynamodb" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "cloudwatch_agent_policy" {
+  role       = aws_iam_role.private_ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
 // Private instances launching template
 resource "aws_launch_template" "private_instances_template" {
   name          = "Private_instances_nginx_template"
@@ -138,6 +143,8 @@ resource "aws_launch_template" "private_instances_template" {
                     apt update
                     apt install nginx -y
                     echo 'Hello world' > /var/www/html/index.nginx-debian.html
+                    wget https://amazoncloudwatch-agent.s3.amazonaws.com/debian/amd64/latest/amazon-cloudwatch-agent.deb
+                    sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
                     EOF
   )
   iam_instance_profile {
