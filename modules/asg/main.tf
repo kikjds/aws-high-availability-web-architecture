@@ -17,6 +17,13 @@ resource "aws_autoscaling_group" "asg" {
   force_delete              = true
   vpc_zone_identifier       = var.private_subnet_ids
   placement_group           = aws_placement_group.private_instances_placement_group.id
+  enabled_metrics = [
+    "GroupDesiredCapacity",
+    "GroupInServiceInstances",
+    "GroupPendingInstances",
+    "GroupMinSize",
+    "GroupMaxSize",
+  ]
 
   instance_maintenance_policy {
     min_healthy_percentage = 90

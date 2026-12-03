@@ -48,6 +48,16 @@ module "asg" {
   sns_topic_arn                        = module.sns.sns_topic_arn
 }
 
+module "cloudwatch" {
+  source                  = "./modules/cloudwatch"
+  asg_name                = module.asg.asg_name
+  aws_region              = var.aws_region
+  alb_arn_suffix          = module.alb.alb_arn_suffix
+  target_group_arn_suffix = module.alb.target_group_arn_suffix
+  bastion_instance_id     = module.compute.bastion_instance_id
+  dynamodb_table_name     = module.dynamodb.table_name
+}
+
 module "sns" {
   source                 = "./modules/sns"
   asg_notification_email = var.asg_notification_email
