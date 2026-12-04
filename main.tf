@@ -69,3 +69,9 @@ module "sns" {
   source                 = "./modules/sns"
   asg_notification_email = var.asg_notification_email
 }
+
+module "parameter-store" {
+  source                  = "./modules/parameter-store"
+  monitoring_endpoint_dns = module.interface-endpoint.monitoring_endpoint_dns
+  logs_endpoint_dns       = module.interface-endpoint.logs_endpoint_dns
+}
