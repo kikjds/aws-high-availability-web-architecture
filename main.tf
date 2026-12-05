@@ -17,6 +17,8 @@ module "compute" {
   ami_type           = var.ami_type
   ssh_key_name       = var.ssh_key_name
   bastion_allowed_ip = var.bastion_allowed_ip
+  ssm_parameter_arn  = module.parameter-store.ssm_parameter_arn
+  ssm_parameter_name = module.parameter-store.ssm_parameter_name
 }
 
 module "alb" {

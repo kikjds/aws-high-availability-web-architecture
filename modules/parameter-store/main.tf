@@ -7,6 +7,7 @@ resource "aws_ssm_parameter" "cloudwatch_agent_config" {
       "metrics_collected" : {
         "cpu" : {
           "measurement" : ["cpu_usage_user", "cpu_usage_system", "cpu_usage_steal"],
+          "totalcpu" : true,
           "metrics_collection_interval" : 30
         },
         "disk" : {
@@ -37,12 +38,12 @@ resource "aws_ssm_parameter" "cloudwatch_agent_config" {
             {
               "file_path" : "/var/log/nginx/access.log",
               "log_group_name" : "cloudwatch-agent-nginx-access.log",
-              "log_stream_name" : "nginx-access"
+              "log_stream_name" : "{instance_id}-nginx-access"
             },
             {
               "file_path" : "/var/log/nginx/error.log",
-              "log_group_name" : "cloudwatch-agent-nginx-error.log"
-              "log_stream_name" : "nginx-error"
+              "log_group_name" : "cloudwatch-agent-nginx-error.log",
+              "log_stream_name" : "{instance_id}-nginx-error"
             }
           ]
         }

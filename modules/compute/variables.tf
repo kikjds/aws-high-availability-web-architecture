@@ -33,3 +33,11 @@ variable "ami_type" {
 variable "instance_type" {
   type = string
 }
+
+variable "ssm_parameter_arn" {
+  type = string
+}
+
+variable "ssm_parameter_name" {
+  type = string
+}
