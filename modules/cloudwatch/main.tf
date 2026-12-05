@@ -1,7 +1,7 @@
 resource "aws_cloudwatch_dashboard" "dashboard" {
   dashboard_name = "application-dashboard"
   dashboard_body = jsonencode({
-    widgets = [
+    widgets = concat([
       {
         type = "metric", x = 0, y = 0, width = 12, height = 6
         properties = {
@@ -108,6 +108,44 @@ resource "aws_cloudwatch_dashboard" "dashboard" {
           ]
         }
       }
-    ]
+      ], [
+      for metric in [
+        "cpu_usage_user", "cpu_usage_system", "cpu_usage_steal",
+        "disk_free", "disk_total", "disk_used", "disk_used_percent",
+        "swap_free", "swap_used", "swap_used_percent",
+        "mem_active", "mem_available", "mem_available_percent",
+        "mem_free", "mem_used", "mem_used_percent"
+        ] : {
+        type   = "metric"
+        width  = 12
+        height = 6
+
+        properties = {
+          title  = metric
+          region = var.aws_region
+          view   = "timeSeries"
+          metrics = [[{
+            expression = "SEARCH('Namespace=\"CWAgent\" MetricName=\"${metric}\" AutoScalingGroupName=\"${var.asg_name}\"', 'Average', 60)"
+            id         = "e1"
+          }]]
+        }
+      }
+      ], [
+      for log_group in [
+        "cloudwatch-agent-nginx-access.log",
+        "cloudwatch-agent-nginx-error.log"
+        ] : {
+        type   = "log"
+        width  = 12
+        height = 6
+
+        properties = {
+          title  = log_group
+          region = var.aws_region
+          view   = "table"
+          query  = "SOURCE '${log_group}' | fields @timestamp, @logStream, @message | sort @timestamp desc | limit 100"
+        }
+      }
+    ])
   })
 }

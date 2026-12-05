@@ -132,6 +132,29 @@ resource "aws_iam_role_policy_attachment" "cloudwatch_agent_policy" {
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
 }
 
+// Policy for ssm parameter 
+resource "aws_iam_role_policy" "ssm_parameter_policy" {
+  role = aws_iam_role.private_ec2_role.id
+  name = "ssm-parameter-access"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:GetParametersByPath"
+        ]
+        Resource = [
+          var.ssm_parameter_arn
+        ]
+      }
+    ]
+  })
+}
+
 // Private instances launching template
 resource "aws_launch_template" "private_instances_template" {
   name          = "Private_instances_nginx_template"
@@ -140,11 +163,13 @@ resource "aws_launch_template" "private_instances_template" {
   image_id      = var.ami_type
   user_data = base64encode(<<-EOF
                     #!/bin/bash
+                    set -e
                     apt update
-                    apt install nginx -y
+                    apt install nginx wget -y
                     echo 'Hello world' > /var/www/html/index.nginx-debian.html
                     wget https://amazoncloudwatch-agent.s3.amazonaws.com/debian/amd64/latest/amazon-cloudwatch-agent.deb
                     sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
+                    sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -s -m ec2 -c ssm:${var.ssm_parameter_name}
                     EOF
   )
   iam_instance_profile {
