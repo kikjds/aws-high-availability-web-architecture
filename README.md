@@ -15,7 +15,7 @@ cp terraform.tfvars.example terraform.tfvars
 In particular, set your IAM principal ARNs, EC2 key pair name, public IP
 address for bastion SSH access, and notification email. Make sure
 the AMI is available in your chosen AWS region. `terraform.tfvars` is ignored
-by Git; keep secrets and personal values out of the example file.
+by Git. Keep secrets and personal values out of the example file.
 
 ## Resource tagging
 
@@ -47,6 +47,7 @@ The project provisions the following resources within a single VPC - `10.10.0.0/
     - Target Group - routes traffic from the ALB to the appropriate EC2 instances.
 - **Data Layer and Connectivity:**
     - VPC Gateway Endpoint for DynamoDB - provides secure, private connectivity from private subnets to DynamoDB without traversing the public internet or NAT Gateway - cost-optimized.
+    - Interface VPC endpoints for CloudWatch Metrics and CloudWatch Logs - let private instances publish metrics and logs over private connections, without using the NAT Gateway.
 - **Scaling and Notifications:**
     - Auto Scaling Group - manages instances in the private subnets across all Availability Zones.
     - Target tracking scaling policy - adjusts capacity to maintain approximately 60% average CPU utilization.
@@ -62,8 +63,8 @@ subnets, the ALB target group, ELB health checks, and a rack spread placement
 group.
 
 The SNS module creates the `asg-notifications` topic and an email subscription
-for `asg_notification_email`. AWS sends a confirmation email after deployment;
-the subscription must be confirmed before notifications are delivered.
+for `asg_notification_email`. AWS sends a confirmation email after deployment.
+The subscription must be confirmed before notifications are delivered.
 
 ASG notifications cover:
 
@@ -71,6 +72,27 @@ ASG notifications cover:
 - successful instance terminations,
 - instance launch failures,
 - instance termination failures.
+
+## CloudWatch dashboard
+
+The `application-dashboard` CloudWatch dashboard shows ALB request counts,
+response time, HTTP errors and target health; Auto Scaling capacity; bastion CPU
+and status checks; DynamoDB consumed capacity and throttle events; and
+CloudWatch Agent metrics for CPU, memory, disk, and swap on the Auto Scaling
+instances. Auto Scaling group metrics are explicitly enabled at one-minute
+granularity. The agent collects instance metrics every 30 seconds and publishes
+them to the `CWAgent` namespace. Dashboard graphs display them at one-minute
+periods. Bastion EC2 metrics use basic monitoring (five-minute intervals).
+
+The CloudWatch Agent configuration is stored in Systems Manager Parameter Store
+and fetched by private instances during startup. The agent also sends Nginx
+access and error logs to the `cloudwatch-agent-nginx-access.log` and
+`cloudwatch-agent-nginx-error.log` CloudWatch log groups. The dashboard includes
+log query widgets for both groups. Interface endpoints for CloudWatch Metrics
+and CloudWatch Logs are deployed in the private subnets, so agent traffic stays
+on the AWS private network rather than traversing the NAT Gateway.
+
+Some graphs only show data when the corresponding traffic or events occur.
 
 # Diagram
 ![AWS 3-Tier Architecture](docs/ALB%20arhitecture.svg)
